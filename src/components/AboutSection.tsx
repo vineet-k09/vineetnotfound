@@ -45,7 +45,7 @@ export const AboutSection: React.FC = () => {
         </div>
 
         {/* Right Column: Portrait framed to match 2.html neo-brutalist card style */}
-        <div className="neo-card overflow-hidden p-2.5 max-w-md w-full md:ml-auto">
+        <div className="neo-card overflow-hidden p-2.5 max-w-md w-full mx-auto md:mx-0 md:ml-auto">
           <div className="relative rounded-[10px] overflow-hidden border-2 border-[var(--ink)] aspect-[4/4.5] bg-[#17122E]">
             <img
               src="/photos/hero.jpg"

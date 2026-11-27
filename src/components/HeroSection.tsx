@@ -79,12 +79,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
             open to work
           </span> */}
 
-          <h1 className="font-display font-extrabold text-[clamp(3.2rem,10vw,6.8rem)] leading-[0.88] tracking-[-0.045em] text-[var(--ink)] mb-6">
+          <h1 className="font-display font-extrabold text-[clamp(2.75rem,10vw,6.8rem)] leading-[0.88] tracking-[-0.045em] text-[var(--ink)] mb-5 sm:mb-6">
             <span className="block">Vineet</span>
             <span className="block">Kushwaha</span>
           </h1>
 
-          <p className="text-[1.2rem] sm:text-[1.25rem] leading-[1.6] max-w-[30rem] mb-7 text-[var(--muted)]">
+          <p className="text-[1.08rem] sm:text-[1.25rem] leading-[1.6] max-w-[30rem] mb-6 sm:mb-7 text-[var(--muted)]">
             Full-stack dev who’s{" "}
             <strong className="font-semibold text-[var(--ink)]">good with data</strong>. I make
             apps that use AI properly, plus a few Linux tools that start before you finish blinking.
@@ -110,7 +110,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
         </div>
 
         {/* Right Column: Mac-like 404 Terminal Window + Pixel Mascot */}
-        <div className="relative mt-12 lg:mt-4">
+        <div className="relative mt-14 lg:mt-4">
           <PixelMascot />
 
           <div className="neo-card relative z-20 overflow-hidden" aria-live="polite">

@@ -334,7 +334,7 @@ export const PixelMascot: React.FC = () => {
 
       <span
         role="status"
-        className={`absolute -top-[3.6rem] right-[5.6rem] bg-[var(--panel)] text-[var(--ink)] border-2 border-[var(--ink)] rounded-[10px] px-2.5 py-0.5 font-body font-semibold text-[0.8rem] whitespace-nowrap pointer-events-none z-30 transition-all duration-150 ${
+        className={`absolute -top-[3.6rem] right-[5.2rem] sm:right-[5.6rem] max-w-[calc(100vw-7.5rem)] truncate bg-[var(--panel)] text-[var(--ink)] border-2 border-[var(--ink)] rounded-[10px] px-2.5 py-0.5 font-body font-semibold text-[0.75rem] sm:text-[0.8rem] whitespace-nowrap pointer-events-none z-30 transition-all duration-150 ${
           bubbleVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"
         }`}
       >
