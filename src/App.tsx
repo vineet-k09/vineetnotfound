@@ -5,6 +5,7 @@ import { AboutSection } from "./components/AboutSection";
 import { ProjectsGrid } from "./components/ProjectsGrid";
 import { SkillsSection } from "./components/SkillsSection";
 import { Footer } from "./components/Footer";
+import { ScrollIndicator } from "./components/ScrollIndicator";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -86,6 +87,8 @@ export default function App() {
 
         <Footer onNavClick={handleNavClick} theme={theme} />
       </div>
+
+      <ScrollIndicator theme={theme} onScrollDown={() => handleNavClick("about")} />
     </div>
   );
 }
