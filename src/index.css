@@ -2,16 +2,57 @@
 
 @layer base {
   :root {
-    --font-display: 'Syne', 'Space Grotesk', sans-serif;
-    --font-nav: 'Outfit', sans-serif;
-    --font-body: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
-    --font-code: 'JetBrains Mono', monospace;
+    --bg: #e4deff;
+    --panel: #ffffff;
+    --ink: #17122e;
+    --muted: #4d4770;
+    --rule: #b9b0e8;
+    --pink: #ff4f8b;
+    --blue: #3d5afe;
+    --lime: #d6ff5c;
+    --on-pink: #17122e;
+    --vis-bg: #17122e;
+    --vis-ink: #edeaff;
+    --node-bg: #ffffff;
+    --node-ink: #17122e;
+
+    --font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Figtree", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #1a1535;
+    --panel: #241e47;
+    --ink: #f1eeff;
+    --muted: #b7b0e0;
+    --rule: #3b3370;
+    --pink: #ff4f8b;
+    --blue: #8ea0ff;
+    --lime: #c6f24e;
+    --on-pink: #17122e;
+    --vis-bg: #130e2b;
+    --vis-ink: #f1eeff;
+    --node-bg: #241e47;
+    --node-ink: #f1eeff;
+
+    color-scheme: dark;
   }
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
 body {
+  background-color: var(--bg);
+  color: var(--ink);
   font-family: var(--font-body);
-  transition: background-color 0.4s ease, color 0.4s ease;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
   overflow-x: hidden;
 }
 
@@ -19,104 +60,161 @@ body {
   font-family: var(--font-display);
 }
 
-.font-nav {
-  font-family: var(--font-nav);
+.font-body {
+  font-family: var(--font-body);
 }
 
 .font-mono {
-  font-family: var(--font-code);
+  font-family: var(--font-mono);
 }
 
-/* 🕷️ Edge-Cut Polygon Utility Classes */
-.spider-cut {
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+.neo-card {
+  background-color: var(--panel);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 8px 8px 0 var(--ink);
 }
 
-.spider-cut-lg {
-  clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
+.neo-card-sm {
+  background-color: var(--panel);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 6px 6px 0 var(--ink);
 }
 
-.spider-cut-sm {
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+.neo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.3rem;
+  border-radius: 12px;
+  font-weight: 700;
+  border: 2px solid var(--ink);
+  background-color: var(--panel);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
-.spider-cut-reverse {
-  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+.neo-btn-primary {
+  background-color: var(--pink);
+  color: var(--on-pink);
 }
 
-.spider-badge-cut {
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 100%, 8px 100%);
+.neo-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
 }
 
-/* 🎯 Slow Sweep Fill Effect for Buttons */
-.slow-fill-btn {
-  position: relative;
-  overflow: hidden;
-  z-index: 1;
+/* Blinking caret for Mac terminal URL bar */
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
 }
 
-.slow-fill-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, #e11d48 0%, #f43f5e 100%);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  z-index: -1;
+.terminal-caret::after {
+  content: "";
+  display: inline-block;
+  width: 1.5px;
+  height: 1em;
+  background-color: var(--ink);
+  margin-left: 2px;
+  vertical-align: -2px;
+  animation: caret-blink 1s steps(1) infinite;
 }
 
-.slow-fill-btn:hover::before {
-  transform: scaleX(1);
+/* Mascot animations from 3.html */
+@keyframes mascot-bob {
+  to {
+    transform: translateY(-4px);
+  }
 }
 
-/* Comic Pop Shadows */
-.pop-shadow-rose {
-  box-shadow: 5px 5px 0px 0px rgba(225, 29, 72, 0.4);
+@keyframes mascot-hop {
+  50% {
+    transform: translateY(-16px);
+  }
 }
 
-.pop-shadow-dark {
-  box-shadow: 4px 4px 0px 0px rgba(6, 7, 10, 0.8);
+.mascot-bob svg {
+  animation: mascot-bob 2.4s ease-in-out infinite alternate;
 }
 
-.pop-shadow-light {
-  box-shadow: 4px 4px 0px 0px #d4cebe;
+.mascot-hop svg {
+  animation: mascot-hop 0.4s ease-out;
 }
 
-/* Halftone & Grid Backgrounds */
-.halftone-dots {
-  background-image: radial-gradient(rgba(225, 29, 72, 0.09) 1px, transparent 1px);
-  background-size: 16px 16px;
+.mascot-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.05s ease;
 }
 
-.bg-comic-grid-dark {
-  background-size: 32px 32px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+.mascot-eye.blink {
+  transform: scaleY(0.1);
 }
 
-.bg-comic-grid-light {
-  background-size: 32px 32px;
-  background-image: 
-    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+@keyframes heart-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  18% {
+    transform: scale(1.18);
+  }
+  32% {
+    transform: scale(1);
+  }
+  46% {
+    transform: scale(1.12);
+  }
+  62% {
+    transform: scale(1);
+  }
+}
+
+.heart-beat {
+  animation: heart-beat 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .terminal-caret::after {
+    animation: none;
+  }
+
+  .mascot-bob svg,
+  .mascot-hop svg,
+  .heart-beat {
+    animation: none;
+  }
+
+  .neo-btn,
+  .neo-btn:hover {
+    transform: none;
+    transition: none;
+  }
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--rule);
   border-radius: 9999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: #e11d48;
+  background: var(--pink);
 }

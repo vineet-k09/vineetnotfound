@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vineet Kushwaha, full-stack developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF1F5; --panel:#FFFFFF; --ink:#101828; --muted:#4B5565; --rule:#C9D1DB;
+  --accent:#2B4EFF; --accent-ink:#FFFFFF; --mark:#FFE066;
+  --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+  --body:"Figtree","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F141C; --panel:#171E29; --ink:#E9EEF5; --muted:#A3AEBD; --rule:#2B3544;
+    --accent:#7C93FF; --accent-ink:#0F141C; --mark:#5C4B00; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F141C; --panel:#171E29; --ink:#E9EEF5; --muted:#A3AEBD; --rule:#2B3544;
+  --accent:#7C93FF; --accent-ink:#0F141C; --mark:#5C4B00; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.65 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(1.25rem,4vw,2.5rem)}
+
+/* top bar */
+header{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 0;gap:1rem}
+.logo{font:800 1.15rem var(--display);text-decoration:none;letter-spacing:-.01em}
+nav{display:flex;gap:1.4rem;align-items:center;font-weight:500}
+nav a{text-decoration:none;color:var(--muted)}
+nav a:hover{color:var(--ink)}
+#theme{background:none;border:1px solid var(--rule);color:var(--ink);border-radius:999px;padding:.3rem .8rem;font:500 .9rem var(--body);cursor:pointer}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(2rem,5vw,4rem);align-items:center;padding:clamp(2.5rem,7vw,5.5rem) 0}
+h1{font:800 clamp(2.8rem,7.5vw,5.6rem)/.95 var(--display);letter-spacing:-.035em;margin:0 0 1.4rem}
+.lede{font-size:1.25rem;max-width:30rem;color:var(--muted);margin:0 0 2rem}
+.lede b{color:var(--ink);font-weight:600}
+.btns{display:flex;gap:.8rem;flex-wrap:wrap}
+.btn{display:inline-block;padding:.75rem 1.3rem;border-radius:10px;font-weight:600;text-decoration:none;border:2px solid var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:hover{transform:translateY(-2px)}
+
+/* the 404 window */
+.win{background:var(--panel);border:2px solid var(--ink);border-radius:14px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.bar{display:flex;align-items:center;gap:.5rem;padding:.65rem .9rem;border-bottom:2px solid var(--ink)}
+.bar i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);display:block}
+.url{flex:1;margin-left:.5rem;font-size:.9rem;border:1px solid var(--rule);border-radius:6px;padding:.15rem .6rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.7rem}
+.url span::after{content:"";display:inline-block;width:1px;height:1em;background:var(--ink);margin-left:2px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+.body{padding:1.6rem 1.5rem 1.8rem;min-height:15.5rem}
+.err{font:800 3.6rem/1 var(--display);margin:0 0 .4rem;letter-spacing:-.03em}
+.err.found{color:var(--accent)}
+.msg{margin:0 0 1.1rem;color:var(--muted)}
+.sugg{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+.sugg a{display:block;padding:.55rem .8rem;border:1px solid var(--rule);border-radius:8px;text-decoration:none;font-weight:500;transition:background .15s,border-color .15s}
+.sugg a:hover{background:var(--mark);border-color:var(--ink);color:var(--ink)}
+.sugg a small{display:block;color:var(--muted);font-weight:400;font-size:.9rem}
+@keyframes blink{50%{opacity:0}}
+
+/* sections */
+section{padding:clamp(2.5rem,6vw,4.5rem) 0;border-top:1px solid var(--rule)}
+h2{font:800 clamp(1.8rem,4vw,2.6rem)/1.05 var(--display);letter-spacing:-.025em;margin:0 0 2rem}
+.job{display:grid;grid-template-columns:11rem 1fr;gap:1.5rem;padding:1.4rem 0;border-bottom:1px solid var(--rule)}
+.job:last-child{border-bottom:0}
+.when{color:var(--muted);font-weight:500;font-size:.95rem}
+.job h3,.proj h3{font:700 1.3rem/1.2 var(--display);margin:0 0 .2rem;letter-spacing:-.01em}
+.where{color:var(--accent);font-weight:600;margin:0 0 .6rem}
+.job p,.proj p{margin:0;max-width:38rem;color:var(--muted)}
+.proj{display:grid;grid-template-columns:1fr auto;gap:1rem 2rem;padding:1.5rem 0;border-bottom:1px solid var(--rule);align-items:start}
+.proj:last-child{border-bottom:0}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:flex-end;max-width:17rem}
+.tags span{font-size:.85rem;font-weight:500;border:1px solid var(--rule);border-radius:999px;padding:.1rem .65rem;background:var(--panel)}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem}
+.about p{margin:0 0 1rem;max-width:34rem}
+.facts{background:var(--panel);border:2px solid var(--ink);border-radius:14px;padding:1.4rem 1.5rem;align-self:start}
+.facts h3{font:700 1.1rem var(--display);margin:0 0 .8rem}
+.facts ul{margin:0;padding-left:1.1rem;color:var(--muted)}
+.facts li{margin-bottom:.4rem}
+mark{background:var(--mark);color:inherit;padding:0 .2em}
+footer{border-top:1px solid var(--rule);padding:2.5rem 0 3rem}
+footer h2{margin-bottom:1rem}
+.small{color:var(--muted);font-size:.95rem;margin-top:2rem}
+
+@media (max-width:820px){
+  .hero,.about{grid-template-columns:1fr}
+  .job{grid-template-columns:1fr;gap:.3rem}
+  .proj{grid-template-columns:1fr}
+  .tags{justify-content:flex-start;max-width:none}
+  nav a{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .url span::after{animation:none}
+  .btn:hover{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="#top">vineetnotfound</a>
+    <nav aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#projects">Projects</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <button id="theme" type="button" aria-label="Switch colour theme">Theme</button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <h1>Vineet Kushwaha</h1>
+        <p class="lede">I’m a <b>full-stack developer</b> who’s comfortable with data. I build React and Node apps, and I’ve spent this year turning messy numbers into dashboards people use.</p>
+        <div class="btns">
+          <a class="btn primary" href="#projects">See what I’ve built</a>
+          <a class="btn" href="https://github.com/vineet-k09">GitHub</a>
+        </div>
+      </div>
+
+      <div class="win" aria-live="polite">
+        <div class="bar"><i></i><i></i><i></i><div class="url"><span id="typed"></span></div></div>
+        <div class="body">
+          <p class="err" id="err">404</p>
+          <p class="msg" id="msg">Searching for a developer named Vineet…</p>
+          <ul class="sugg" id="sugg" hidden>
+            <li><a href="#projects">Projects<small>Four full-stack builds, from NGO tools to AI apps</small></a></li>
+            <li><a href="#work">Experience<small>Data analyst at VOIS, developer at Infosys Springboard</small></a></li>
+            <li><a href="#about">The person<small>Manga, music, and a long-term plan to make games</small></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section id="work">
+    <h2>Where I’ve worked</h2>
+    <div class="job">
+      <div class="when">Jan 2026 to now</div>
+      <div><h3>Data Analyst</h3><p class="where">Vodafone Intelligent Solutions (VOIS)</p>
+      <p>Built SQL-driven dashboards and automated reporting pipelines for KPI analysis. Automation cut the manual data prep and made the reports more reliable.</p></div>
+    </div>
+    <div class="job">
+      <div class="when">Oct to Dec 2025</div>
+      <div><h3>Full Stack Developer</h3><p class="where">Infosys Springboard</p>
+      <p>Built a platform connecting NGOs with volunteers: REST APIs, reusable React components, and the flow from onboarding to task coordination.</p></div>
+    </div>
+    <div class="job">
+      <div class="when">6 months</div>
+      <div><h3>Graphic Design Intern</h3><p class="where">Curiosense Innovations</p>
+      <p>Designed branding and UI assets, worked with product teams in an Agile workflow. It’s where my eye for layout comes from.</p></div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2>Things I’ve built</h2>
+    <article class="proj">
+      <div><h3>SkillMatrix</h3><p>A learning platform with role-based access, course creation, and text, PDF and video lessons. I designed the backend APIs and the schema for roles, enrolments and content.</p></div>
+      <div class="tags"><span>React</span><span>Django</span><span>MySQL</span></div>
+    </article>
+    <article class="proj">
+      <div><h3>Endxiety</h3><p>A mental wellness app with anonymous chat, mood tracking and journaling. Privacy came first in the design, and LLM insights sit inside the journaling flow.</p></div>
+      <div class="tags"><span>React</span><span>Vite</span><span>MongoDB</span><span>OpenAI API</span></div>
+    </article>
+    <article class="proj">
+      <div><h3>Saarthi AI</h3><p>Finds government schemes you qualify for, in your own language, by voice or text.</p></div>
+      <div class="tags"><span>React</span><span>TypeScript</span></div>
+    </article>
+    <article class="proj">
+      <div><h3>BiblioVerse</h3><p>A smart-city pothole reporter. AI classifies the photo you upload, and an emergency dashboard maps the worst spots.</p></div>
+      <div class="tags"><span>Chart.js</span><span>Leaflet</span><span>JavaScript</span></div>
+    </article>
+  </section>
+
+  <section id="about">
+    <h2>About me</h2>
+    <div class="about">
+      <div>
+        <p>I’m studying Data Science at Acharya Institute of Technology in Bangalore (2022 to 2026). I started with small things, like a CSS button animation and a parallax page, and kept building until they turned into real apps.</p>
+        <p>The goal is to be a full-stack developer who can also read a dataset properly. Further out, I want to <mark>work at a game studio</mark>.</p>
+        <p>Off the keyboard I’m reading novels or manga, or listening to music in whatever language it comes in. I also like explaining code to other people, which is the best way I’ve found to learn it.</p>
+      </div>
+      <div class="facts">
+        <h3>The short version</h3>
+        <ul>
+          <li>B.Tech in Data Science, graduating 2026</li>
+          <li>React, Node, Django, SQL</li>
+          <li>Languages: Hindi, English</li>
+          <li>Next up: more games, more APIs</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer id="contact">
+  <div class="wrap">
+    <h2>Say hello</h2>
+    <p>I’m open to developer and data roles. The quickest way to reach me is through GitHub.</p>
+    <div class="btns"><a class="btn primary" href="https://github.com/vineet-k09">github.com/vineet-k09</a></div>
+    <p class="small">Yes, the domain is a joke. You found me.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('theme');
+  btn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  var typed=document.getElementById('typed'), err=document.getElementById('err'),
+      msg=document.getElementById('msg'), sugg=document.getElementById('sugg');
+  function finish(){
+    err.textContent='Found.'; err.className='err found';
+    msg.textContent='No match for “vineetnotfound”. Did you mean one of these?';
+    sugg.hidden=false; typed.textContent='vineetnotfound.vercel.app';
+  }
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ finish(); return; }
+  var text='vineetnotfound.vercel.app', i=0;
+  (function type(){
+    typed.textContent=text.slice(0,++i);
+    if(i<text.length){ setTimeout(type,45); }
+    else{
+      setTimeout(function(){ msg.textContent='Not found. Looking again…'; },500);
+      setTimeout(finish,1700);
+    }
+  })();
+})();
+</script>
+</body>
+</html>

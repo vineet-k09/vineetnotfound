@@ -1,131 +1,164 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import profileData from "@data/profile.json";
+import { PixelMascot } from "./PixelMascot";
 
 interface HeroSectionProps {
-  onExploreProjects: () => void;
-  theme: "dark" | "light";
+  onNavigate: (id: string) => void;
 }
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreProjects, theme }) => {
-  const isDark = theme === "dark";
+const TARGET_URL = "vineetnotfound.vercel.app";
 
-  const animateVariants = {
-    hidden: { opacity: 0, y: 16 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.45,
-        ease: [0.16, 1, 0.3, 1],
-      },
+export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
+  const shouldReduceMotion = useReducedMotion();
+  const [typedUrl, setTypedUrl] = useState(shouldReduceMotion ? TARGET_URL : "");
+  const [phase, setPhase] = useState<"searching" | "retry" | "found">(
+    shouldReduceMotion ? "found" : "searching",
+  );
+
+  useEffect(() => {
+    if (shouldReduceMotion) {
+      return;
+    }
+
+    let index = 0;
+    let typeTimer: ReturnType<typeof setTimeout> | undefined;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let foundTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const typeNext = () => {
+      index += 1;
+      setTypedUrl(TARGET_URL.slice(0, index));
+      if (index < TARGET_URL.length) {
+        typeTimer = setTimeout(typeNext, 45);
+      } else {
+        retryTimer = setTimeout(() => setPhase("retry"), 500);
+        foundTimer = setTimeout(() => setPhase("found"), 1600);
+      }
+    };
+
+    typeTimer = setTimeout(typeNext, 45);
+
+    return () => {
+      if (typeTimer) clearTimeout(typeTimer);
+      if (retryTimer) clearTimeout(retryTimer);
+      if (foundTimer) clearTimeout(foundTimer);
+    };
+  }, [shouldReduceMotion]);
+
+  const suggestions = [
+    {
+      id: "projects",
+      title: "Projects",
+      desc: "12 builds, from AI apps to a Rust CLI",
     },
-  };
+    {
+      id: "work",
+      title: "Work",
+      desc: "Data analyst at VOIS, developer at Infosys Springboard",
+    },
+    {
+      id: "about",
+      title: "About",
+      desc: "Manga, music, and a plan to make games",
+    },
+  ];
+
+  const displayUrl = shouldReduceMotion ? TARGET_URL : typedUrl;
+  const displayPhase = shouldReduceMotion ? "found" : phase;
 
   return (
     <section
       id="overview"
-      className={`relative pt-12 sm:pt-16 pb-20 sm:pb-24 overflow-hidden border-b ${
-        isDark ? "border-white/[0.06]" : "border-[#e2dfd7]"
-      }`}
+      className="max-w-[1120px] mx-auto px-[clamp(1.1rem,4vw,2.5rem)] pt-[clamp(2rem,5vw,4rem)] pb-[clamp(2.5rem,6vw,4.5rem)]"
     >
-      {/* Red Glow Orbs */}
-      <div
-        className={`absolute top-10 right-1/4 w-[450px] h-[450px] rounded-full blur-[110px] pointer-events-none ${
-          isDark ? "bg-rose-600/10" : "bg-rose-400/15"
-        }`}
-      />
-      <div
-        className={`absolute -bottom-10 left-10 w-[350px] h-[350px] rounded-full blur-[90px] pointer-events-none ${
-          isDark ? "bg-rose-700/10" : "bg-rose-300/20"
-        }`}
-      />
+      <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-[clamp(2rem,5vw,4rem)] items-center">
+        {/* Left Column: Sticker, Hero Display Title, Intro, Buttons */}
+        <div>
+          {/* <span className="inline-block font-body font-semibold text-[0.85rem] bg-[var(--lime)] text-[#17122E] border-2 border-[var(--ink)] rounded-[8px] px-2.5 py-0.5 -rotate-3 mb-5">
+            open to work
+          </span> */}
 
-      <div className="max-w-6xl mx-auto px-6 sm:px-12 flex flex-col gap-10 relative z-10">
-        
-        {/* Tag Badge */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false, margin: "-60px" }}
-          variants={animateVariants}
-          className="flex items-center gap-3"
-        >
-          <div className="spider-badge-cut bg-gradient-to-r from-rose-600 to-rose-500 p-[1px]">
-            <div
-              className={`px-4 py-1.5 flex items-center gap-2 ${
-                isDark ? "bg-[#0c0d12]" : "bg-white border border-rose-200"
-              }`}
-            >
-              <span
-                className={`font-mono text-xs font-bold tracking-wider uppercase ${
-                  isDark ? "text-rose-400" : "text-rose-700"
-                }`}
-              >
-                SOFTWARE & DATA ENGINEER
-              </span>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Headline Typography */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false, margin: "-60px" }}
-          variants={animateVariants}
-          className="flex flex-col gap-6 max-w-5xl"
-        >
-          <h1
-            className={`font-display text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.05] ${
-              isDark ? "text-white" : "text-slate-900"
-            }`}
-          >
-            BUILDING{" "}
-            <span className="text-rose-600 dark:text-rose-500 font-black">
-              HIGH-IMPACT
-            </span>{" "}
-            SYSTEMS & PIPELINES.
+          <h1 className="font-display font-extrabold text-[clamp(3.2rem,10vw,6.8rem)] leading-[0.88] tracking-[-0.045em] text-[var(--ink)] mb-6">
+            <span className="block">Vineet</span>
+            <span className="block">Kushwaha</span>
           </h1>
 
-          <p
-            className={`text-base sm:text-lg font-normal leading-relaxed max-w-2xl font-body ${
-              isDark ? "text-neutral-300" : "text-slate-700"
-            }`}
-          >
-            {profileData.developer.philosophy}
+          <p className="text-[1.2rem] sm:text-[1.25rem] leading-[1.6] max-w-[30rem] mb-7 text-[var(--muted)]">
+            Full-stack dev who’s{" "}
+            <strong className="font-semibold text-[var(--ink)]">good with data</strong>. I make
+            apps that use AI properly, plus a few Linux tools that start before you finish blinking.
           </p>
-        </motion.div>
 
-        {/* Action Buttons with Slow Sweep Fill */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false, margin: "-60px" }}
-          variants={animateVariants}
-          className="flex flex-wrap items-center gap-5 pt-2"
-        >
-          <button
-            onClick={onExploreProjects}
-            className="spider-cut slow-fill-btn bg-rose-600 hover:bg-rose-700 text-white font-display font-bold text-sm px-7 py-3.5 flex items-center gap-3 transition-all transform hover:-translate-y-0.5 pop-shadow-rose cursor-pointer"
-          >
-            <span className="tracking-wider uppercase relative z-10">Explore Engineering Work</span>
-            <ArrowUpRight className="w-4 h-4 stroke-[3] relative z-10" />
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate("projects")}
+              className="neo-btn neo-btn-primary cursor-pointer"
+            >
+              See the projects
+            </button>
+            <a
+              href={profileData.developer.social.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="neo-btn"
+            >
+              GitHub
+            </a>
+          </div>
+        </div>
 
-          <a
-            href={`mailto:${profileData.developer.email}`}
-            className={`spider-cut font-mono text-xs px-6 py-3.5 transition-all flex items-center gap-2 border ${
-              isDark
-                ? "bg-[#141620] hover:bg-[#1c1f2d] border-white/10 text-neutral-200"
-                : "bg-white hover:bg-slate-50 border-[#d4cebe] text-slate-800 font-bold pop-shadow-light"
-            }`}
-          >
-            <span>{profileData.developer.email}</span>
-          </a>
-        </motion.div>
+        {/* Right Column: Mac-like 404 Terminal Window + Pixel Mascot */}
+        <div className="relative mt-12 lg:mt-4">
+          <PixelMascot />
 
+          <div className="neo-card relative z-20 overflow-hidden" aria-live="polite">
+            <div className="flex items-center gap-[0.45rem] px-[0.9rem] py-[0.6rem] border-b-2 border-[var(--ink)]">
+              <i className="block w-[11px] h-[11px] rounded-full border-2 border-[var(--ink)] bg-[var(--pink)]" />
+              <i className="block w-[11px] h-[11px] rounded-full border-2 border-[var(--ink)]" />
+              <i className="block w-[11px] h-[11px] rounded-full border-2 border-[var(--ink)]" />
+              <div className="flex-1 ml-2 font-mono font-medium text-[0.8rem] border border-[var(--rule)] rounded-[6px] px-2.5 py-[0.15rem] whitespace-nowrap overflow-hidden text-ellipsis min-h-[1.7rem] text-[var(--ink)]">
+                <span className="terminal-caret">{displayUrl}</span>
+              </div>
+            </div>
+
+            <div className="p-6 min-h-[14.5rem]">
+              <p
+                className={`font-display font-extrabold text-[3.5rem] sm:text-[4rem] leading-none tracking-[-0.04em] mb-[0.3rem] ${
+                  displayPhase === "found" ? "text-[var(--pink)]" : "text-[var(--ink)]"
+                }`}
+              >
+                {displayPhase === "found" ? "Found." : "404"}
+              </p>
+
+              <p className="mb-4 text-[var(--muted)]">
+                {displayPhase === "searching" && "Searching for a developer named Vineet…"}
+                {displayPhase === "retry" && "Not found. Looking again…"}
+                {displayPhase === "found" && "No match for “vineetnotfound”. Did you mean:"}
+              </p>
+
+              {displayPhase === "found" && (
+                <ul className="list-none m-0 p-0 grid gap-[0.4rem]">
+                  {suggestions.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(item.id)}
+                        className="w-full text-left block px-[0.8rem] py-[0.5rem] border-2 border-[var(--rule)] rounded-[10px] font-semibold text-[var(--ink)] hover:bg-[var(--lime)] hover:text-[#17122E] hover:border-[var(--ink)] transition-colors cursor-pointer group"
+                      >
+                        <span>{item.title}</span>
+                        <small className="block font-normal text-[var(--muted)] group-hover:text-[#17122E]">
+                          {item.desc}
+                        </small>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

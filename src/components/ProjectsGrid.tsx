@@ -1,222 +1,397 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ExternalLink, Github } from "lucide-react";
+import React, { useMemo, useRef, useState } from "react";
+import { ExternalLink, Figma, Github } from "lucide-react";
 import projectsData from "@data/projects.json";
 
-interface Project {
+type FilterKind = "All" | "Platform" | "CLI";
+
+interface TerminalLine {
+  prompt?: string;
+  text: string;
+  highlight?: string;
+  accent?: "lime" | "pink";
+}
+
+interface VisualMeta {
+  big: string;
+  sub: string;
+  flow?: string[];
+  terminal?: TerminalLine[];
+}
+
+interface UnifiedProject {
   title: string;
+  kind: "Platform" | "CLI";
+  description: string;
+  stack: string[];
   github?: string;
   figma?: string;
   live?: string;
-  description: string;
-  stack: string[];
-  image?: string[];
+  visual: VisualMeta;
 }
 
-interface ProjectsGridProps {
-  theme: "dark" | "light";
-}
+const PROJECT_VISUALS: Record<string, VisualMeta> = {
+  "iConnect 2.0": {
+    big: "−35%",
+    sub: "redundant Vertex AI calls",
+    flow: ["Node gateway", "OAuth 2.0", "FastAPI agent", "Redis cache", "BigQuery"],
+  },
+  AirNotes: {
+    big: "Hands to notes",
+    sub: "live, in the browser or on desktop",
+    flow: ["Webcam", "MediaPipe", "FastAPI", "WebSockets", "Web Audio"],
+  },
+  Endxiety: {
+    big: "Anonymous",
+    sub: "chat, mood tracking, journaling",
+    flow: ["React", "Journal", "OpenAI API", "Mood insights"],
+  },
+  BiblioVerse: {
+    big: "Hadoop + PySpark",
+    sub: "behind the recommendations",
+    flow: ["Hadoop", "PySpark", "MongoDB", "Next.js"],
+  },
+  "DB Notes": {
+    big: "Notion, but mine",
+    sub: "progress tracking with JSONB schemas",
+    flow: ["Next.js", "Prisma", "PostgreSQL JSONB", "Calendar"],
+  },
+  "SAC Commenting": {
+    big: "AI summaries",
+    sub: "inside SAP dashboards",
+    flow: ["SAC postMessage", "React widget", "Express API", "Vertex AI", "Puppeteer"],
+  },
+  "Saarthi AI": {
+    big: "Voice + text",
+    sub: "in many languages",
+    flow: ["Voice or text", "ChatBase", "Scheme match"],
+  },
+  SkillMatrix: {
+    big: "Role-based",
+    sub: "courses with text, PDF and video",
+    flow: ["React", "Django API", "MySQL"],
+  },
+  ViewBlk: {
+    big: "~840KB",
+    sub: "drive breakdown in under 2ms",
+    terminal: [
+      { prompt: "$", text: "viewblk" },
+      { text: "nvme0n1  512G  ", highlight: "████████░░", accent: "lime" },
+      { text: "sda      1.0T  ", highlight: "████░░░░░░", accent: "lime" },
+      { text: "", highlight: "done in 1.8ms", accent: "pink" },
+    ],
+  },
+  Readit: {
+    big: "<200ms",
+    sub: "cold boot",
+    terminal: [
+      { prompt: "$", text: "readit README.md" },
+      { text: "▸ watching for changes" },
+      { text: "▸ katex: equations rendered" },
+      { text: "", highlight: "▸ ready", accent: "lime" },
+    ],
+  },
+  "Gmail Desktop Widget": {
+    big: "30–50MB",
+    sub: "RAM, no browser startup",
+    terminal: [
+      { prompt: "$", text: "gmail-widget" },
+      { text: "▸ cache: sqlite ok" },
+      { text: "▸ inbox synced" },
+      { text: "", highlight: "▸ idle, low memory", accent: "lime" },
+    ],
+  },
+  "GitHub Repo Curator": {
+    big: "Zero backend",
+    sub: "privacy-first",
+    terminal: [
+      { prompt: "$", text: "repo-curator audit" },
+      { text: "▸ repos scanned" },
+      { text: "▸ missing README: flagged" },
+      { text: "", highlight: "▸ bulk actions ready", accent: "lime" },
+    ],
+  },
+};
 
-export const ProjectsGrid: React.FC<ProjectsGridProps> = ({ theme }) => {
-  const isDark = theme === "dark";
-  const [filter, setFilter] = useState<"all" | "main" | "lab">("all");
+export const ProjectsGrid: React.FC = () => {
+  const previewRef = useRef<HTMLElement>(null);
 
-  const categories = [
-    { id: "all" as const, label: "ALL SYSTEMS" },
-    { id: "main" as const, label: "PLATFORMS & APPS" },
-    { id: "lab" as const, label: "CLI & UTILITIES" },
-  ];
-
-  const filteredProjects: { project: Project; category: string }[] = [];
-
-  if (filter === "all" || filter === "main") {
-    projectsData.mainProjects.forEach((p) =>
-      filteredProjects.push({ project: p, category: "Platform" })
-    );
-  }
-  if (filter === "all" || filter === "lab") {
-    projectsData.labProjects.forEach((p) =>
-      filteredProjects.push({ project: p, category: "CLI Utility" })
-    );
-  }
-
-  const containerVariants = {
-    hidden: { opacity: 0, y: 16 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.45,
-        ease: [0.16, 1, 0.3, 1],
+  const allProjects = useMemo<UnifiedProject[]>(() => {
+    const platforms: UnifiedProject[] = projectsData.mainProjects.map((p) => ({
+      title: p.title,
+      kind: "Platform",
+      description: p.description,
+      stack: p.stack,
+      github: p.github,
+      figma: "figma" in p ? p.figma : undefined,
+      live: "live" in p ? p.live : undefined,
+      visual: PROJECT_VISUALS[p.title] ?? {
+        big: "Platform",
+        sub: p.stack.slice(0, 3).join(" · "),
+        flow: p.stack.slice(0, 4),
       },
-    },
+    }));
+
+    const cliTools: UnifiedProject[] = projectsData.labProjects.map((p) => ({
+      title: p.title,
+      kind: "CLI",
+      description: p.description,
+      stack: p.stack,
+      github: p.github,
+      visual: PROJECT_VISUALS[p.title] ?? {
+        big: "CLI tool",
+        sub: p.stack.slice(0, 3).join(" · "),
+        flow: p.stack.slice(0, 4),
+      },
+    }));
+
+    return [...platforms, ...cliTools];
+  }, []);
+
+  const [filter, setFilter] = useState<FilterKind>("All");
+  const [selectedTitle, setSelectedTitle] = useState<string>(
+    allProjects[0]?.title ?? "",
+  );
+
+  const visibleProjects = useMemo(
+    () =>
+      allProjects.filter((p) => (filter === "All" ? true : p.kind === filter)),
+    [allProjects, filter],
+  );
+
+  const activeProject =
+    visibleProjects.find((p) => p.title === selectedTitle) ??
+    visibleProjects[0];
+
+  const handleFilterChange = (nextFilter: FilterKind) => {
+    setFilter(nextFilter);
+    const nextList = allProjects.filter((p) =>
+      nextFilter === "All" ? true : p.kind === nextFilter,
+    );
+    if (nextList[0]) {
+      setSelectedTitle(nextList[0].title);
+    }
   };
+
+  const handleSelectProject = (title: string, scrollOnMobile: boolean) => {
+    setSelectedTitle(title);
+    if (
+      scrollOnMobile &&
+      window.matchMedia("(max-width: 860px)").matches &&
+      previewRef.current
+    ) {
+      previewRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  const filterChips: { id: FilterKind; label: string; count: number }[] = [
+    { id: "All", label: "All", count: allProjects.length },
+    {
+      id: "Platform",
+      label: "Platforms",
+      count: allProjects.filter((p) => p.kind === "Platform").length,
+    },
+    {
+      id: "CLI",
+      label: "CLI tools",
+      count: allProjects.filter((p) => p.kind === "CLI").length,
+    },
+  ];
 
   return (
     <section
       id="projects"
-      className={`py-20 border-b relative ${
-        isDark ? "border-white/[0.06]" : "border-[#e2dfd7]"
-      }`}
+      className="max-w-[1120px] mx-auto px-[clamp(1.1rem,4vw,2.5rem)] py-[clamp(2.5rem,6vw,4.5rem)]"
     >
-      <div className="max-w-6xl mx-auto px-6 sm:px-12 flex flex-col gap-10">
-        
-        {/* Section Header */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false, margin: "-60px" }}
-          variants={containerVariants}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-6"
-        >
-          <div className="flex flex-col gap-2">
-            <h2
-              className={`font-display text-4xl sm:text-5xl font-black tracking-tight ${
-                isDark ? "text-white" : "text-slate-900"
+      <h2 className="font-display font-extrabold text-[clamp(2rem,5vw,3.4rem)] leading-none tracking-[-0.035em] mb-[0.6rem] text-[var(--ink)]">
+        Projects
+      </h2>
+      <p className="text-[var(--muted)] mb-[1.6rem] max-w-[36rem]">
+        Pick one from the list. Each preview shows what it does and what it’s made of.
+      </p>
+
+      {/* Category Filter Chips */}
+      <div className="flex gap-2 flex-wrap mb-[1.4rem]">
+        {filterChips.map((chip) => {
+          const pressed = filter === chip.id;
+          return (
+            <button
+              key={chip.id}
+              type="button"
+              aria-pressed={pressed}
+              onClick={() => handleFilterChange(chip.id)}
+              className={`font-body font-semibold text-[0.95rem] border-2 border-[var(--ink)] rounded-full px-[0.95rem] py-[0.3rem] cursor-pointer transition-colors ${
+                pressed
+                  ? "bg-[var(--ink)] text-[var(--bg)]"
+                  : "bg-[var(--panel)] text-[var(--ink)] hover:bg-[var(--lime)] hover:text-[#17122E]"
               }`}
             >
-              Systems,<span className="text-rose-600 dark:text-rose-500"> Solutions.</span>
-            </h2>
-          </div>
+              {chip.label} ({chip.count})
+            </button>
+          );
+        })}
+      </div>
 
-          {/* Category Selector */}
-          <div className="flex items-center gap-2 self-start md:self-auto flex-wrap">
-            {categories.map((cat) => {
-              const isActive = filter === cat.id;
-              return (
+      {/* Split List + Sticky Preview */}
+      <div className="grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-8 items-start">
+        <ul className="list-none m-0 p-0">
+          {visibleProjects.map((project) => {
+            const isCurrent = activeProject?.title === project.title;
+            return (
+              <li key={project.title}>
                 <button
-                  key={cat.id}
-                  onClick={() => setFilter(cat.id)}
-                  className={`spider-cut-sm font-nav text-xs tracking-[0.15em] font-medium px-4 py-2 transition-all cursor-pointer ${
-                    isActive
-                      ? "bg-rose-600 text-white font-semibold pop-shadow-rose"
-                      : isDark
-                      ? "bg-[#13151d] text-neutral-400 hover:text-white border border-white/5"
-                      : "bg-[#e8e4d8] text-slate-800 hover:text-rose-700 border border-[#d4cebe] font-bold"
+                  type="button"
+                  aria-current={isCurrent ? "true" : undefined}
+                  onClick={() => handleSelectProject(project.title, true)}
+                  onMouseEnter={() => handleSelectProject(project.title, false)}
+                  className={`w-full flex justify-between items-center gap-3 text-left border-0 border-b-2 border-[var(--ink)] font-display font-bold text-[1.25rem] sm:text-[1.35rem] tracking-[-0.02em] py-[0.8rem] cursor-pointer transition-all ${
+                    isCurrent
+                      ? "bg-[var(--lime)] text-[#17122E] pl-3 pr-2"
+                      : "bg-transparent text-[var(--ink)] px-[0.2rem] hover:bg-[var(--lime)] hover:text-[#17122E] hover:pl-3 hover:pr-2"
                   }`}
                 >
-                  {cat.label}
+                  <span>{project.title}</span>
+                  <small
+                    className={`font-body font-medium text-[0.8rem] tracking-normal shrink-0 ${
+                      isCurrent ? "text-[#17122E]" : "text-[var(--muted)]"
+                    }`}
+                  >
+                    {project.kind === "CLI" ? "CLI tool" : "Platform"}
+                  </small>
                 </button>
-              );
-            })}
-          </div>
-        </motion.div>
+              </li>
+            );
+          })}
+        </ul>
 
-        {/* Projects Cards Grid */}
-        <motion.div
-          layout
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map(({ project, category }) => (
-              <motion.div
-                key={project.title}
-                layout
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: false, margin: "-60px" }}
-                variants={containerVariants}
-                exit={{ opacity: 0, scale: 0.95, y: 12 }}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className={`spider-cut group p-6 flex flex-col justify-between gap-6 transition-all border ${
-                  isDark
-                    ? "bg-[#12141c] border-white/10 hover:border-rose-500/40 pop-shadow-dark"
-                    : "bg-white border-[#d4cebe] hover:border-rose-400 pop-shadow-light"
-                }`}
-              >
-                <div className="flex flex-col gap-4">
-                  
-                  {/* Category Tag & Links */}
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`spider-badge-cut text-[10px] font-mono font-bold uppercase tracking-wider px-3 py-1 border ${
-                        isDark
-                          ? "bg-rose-500/10 border-rose-500/20 text-rose-400"
-                          : "bg-rose-100/80 border-rose-300 text-rose-700"
-                      }`}
-                    >
-                      {category}
-                    </span>
-                    
-                    <div className="flex items-center gap-2">
-                      {project.github && (
-                        <a
-                          href={project.github}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`p-1.5 rounded-md transition-all ${
-                            isDark
-                              ? "text-neutral-400 hover:text-white hover:bg-white/10"
-                              : "text-slate-500 hover:text-slate-900 hover:bg-slate-100"
-                          }`}
-                          title="View Repository"
-                        >
-                          <Github className="w-4 h-4" />
-                        </a>
+        {activeProject && (
+          <article
+            ref={previewRef}
+            aria-live="polite"
+            className="order-first lg:order-none lg:sticky lg:top-24 neo-card overflow-hidden"
+          >
+            {/* Preview Visual Header (Theme-compatible, no pixel wipe animation) */}
+            <div className="border-b-2 border-[var(--ink)] p-[1.2rem] min-h-[12rem] bg-[var(--vis-bg)] text-[var(--vis-ink)] flex flex-col justify-center">
+              {activeProject.visual.terminal ? (
+                <div className="font-mono text-[0.9rem] leading-[1.7] whitespace-pre-wrap overflow-x-auto text-[var(--vis-ink)]">
+                  {activeProject.visual.terminal.map((line, idx) => (
+                    <div key={idx}>
+                      {line.prompt && (
+                        <span className="text-[var(--pink)] mr-2">{line.prompt}</span>
                       )}
-                      {project.live && (
-                        <a
-                          href={project.live}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`p-1.5 rounded-md transition-all ${
-                            isDark
-                              ? "text-neutral-400 hover:text-rose-400 hover:bg-rose-500/10"
-                              : "text-slate-500 hover:text-rose-600 hover:bg-rose-50"
-                          }`}
-                          title="Live Preview"
+                      <span>{line.text}</span>
+                      {line.highlight && (
+                        <span
+                          className={
+                            line.accent === "pink"
+                              ? "text-[var(--pink)]"
+                              : "text-[var(--lime)]"
+                          }
                         >
-                          <ExternalLink className="w-4 h-4" />
-                        </a>
+                          {line.highlight}
+                        </span>
                       )}
                     </div>
-                  </div>
-
-                  {/* Title & Description */}
-                  <div>
-                    <h3
-                      className={`font-display text-xl font-bold transition-colors mb-2 ${
-                        isDark
-                          ? "text-white group-hover:text-rose-300"
-                          : "text-slate-900 group-hover:text-rose-700"
-                      }`}
-                    >
-                      {project.title}
-                    </h3>
-                    <p
-                      className={`text-xs leading-relaxed font-body ${
-                        isDark ? "text-neutral-300" : "text-slate-700"
-                      }`}
-                    >
-                      {project.description}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Tech Stack Tags */}
-                <div
-                  className={`flex flex-wrap gap-1.5 pt-4 border-t ${
-                    isDark ? "border-white/5" : "border-slate-100"
-                  }`}
-                >
-                  {project.stack.map((tech, tIdx) => (
-                    <span
-                      key={tIdx}
-                      className={`spider-cut-sm text-[11px] font-mono px-2.5 py-0.5 border ${
-                        isDark
-                          ? "text-neutral-300 bg-[#181a24] border-white/5"
-                          : "text-slate-800 bg-[#f0ede4] border-[#d8d3c5] font-semibold"
-                      }`}
-                    >
-                      {tech}
-                    </span>
                   ))}
                 </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+              ) : (
+                <div className="flex flex-wrap gap-y-2 gap-x-1.5 items-center">
+                  {(activeProject.visual.flow ?? activeProject.stack).map(
+                    (node, idx) => (
+                      <React.Fragment key={node}>
+                        {idx > 0 && (
+                          <span
+                            aria-hidden="true"
+                            className="text-[var(--lime)] font-bold"
+                          >
+                            →
+                          </span>
+                        )}
+                        <span className="font-body font-semibold text-[0.9rem] bg-[var(--node-bg)] text-[var(--node-ink)] border-2 border-[var(--lime)] rounded-[10px] px-[0.8rem] py-[0.35rem]">
+                          {node}
+                        </span>
+                      </React.Fragment>
+                    ),
+                  )}
+                </div>
+              )}
+            </div>
 
+            {/* Preview Body */}
+            <div className="p-[1.3rem_1.4rem_1.5rem]">
+              <div className="flex items-start justify-between gap-3 mb-[0.2rem]">
+                <p className="font-display font-extrabold text-[clamp(1.6rem,4vw,2.4rem)] leading-none tracking-[-0.03em] text-[var(--pink)]">
+                  {activeProject.visual.big}
+                </p>
+
+                {(activeProject.github ||
+                  activeProject.figma ||
+                  activeProject.live) && (
+                  <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
+                    {activeProject.github && (
+                      <a
+                        href={activeProject.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="View on GitHub"
+                        aria-label={`${activeProject.title} GitHub repository`}
+                        className="p-1.5 rounded-lg border border-[var(--rule)] text-[var(--ink)] hover:bg-[var(--lime)] hover:text-[#17122E] hover:border-[var(--ink)] transition-colors"
+                      >
+                        <Github className="w-4 h-4" />
+                      </a>
+                    )}
+                    {activeProject.figma && (
+                      <a
+                        href={activeProject.figma}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="View Figma board"
+                        aria-label={`${activeProject.title} Figma board`}
+                        className="p-1.5 rounded-lg border border-[var(--rule)] text-[var(--ink)] hover:bg-[var(--lime)] hover:text-[#17122E] hover:border-[var(--ink)] transition-colors"
+                      >
+                        <Figma className="w-4 h-4" />
+                      </a>
+                    )}
+                    {activeProject.live && (
+                      <a
+                        href={activeProject.live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Live preview"
+                        aria-label={`${activeProject.title} live preview`}
+                        className="p-1.5 rounded-lg border border-[var(--rule)] text-[var(--ink)] hover:bg-[var(--lime)] hover:text-[#17122E] hover:border-[var(--ink)] transition-colors"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <p className="text-[var(--muted)] text-[0.9rem] mb-[0.9rem]">
+                {activeProject.visual.sub}
+              </p>
+
+              <h3 className="font-display font-extrabold text-[1.5rem] text-[var(--ink)] leading-tight mb-[0.4rem]">
+                {activeProject.title}
+              </h3>
+
+              <p className="text-[var(--ink)] leading-[1.6] mb-4">
+                {activeProject.description}
+              </p>
+
+              <div className="flex flex-wrap gap-[0.4rem]">
+                {activeProject.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="text-[0.82rem] font-semibold text-[var(--ink)] border-2 border-[var(--rule)] rounded-full px-[0.65rem] py-[0.05rem]"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </article>
+        )}
       </div>
     </section>
   );

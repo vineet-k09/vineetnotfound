@@ -17,56 +17,45 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const sections = [
     { id: "overview", label: "OVERVIEW" },
+    { id: "work", label: "WORK" },
+    { id: "projects", label: "PROJECTS" },
     { id: "about", label: "ABOUT" },
-    { id: "projects", label: "ENGINEERING" },
-    { id: "skills", label: "STACK" },
   ];
 
   const handleNavClick = (id: string) => {
     setActiveTab(id);
-    if (id === "overview") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      const el = document.getElementById(id);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
-      }
-    }
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-transparent py-5 px-6 sm:px-12 transition-all">
-      <div className="max-w-6xl mx-auto flex items-center justify-between">
-        
-        {/* Minimal Dandy Brand Logo */}
+    <header className="sticky top-0 z-50 w-full bg-[var(--bg)]/85 backdrop-blur-md transition-colors duration-300">
+      <div className="max-w-[1120px] mx-auto px-[clamp(1.1rem,4vw,2.5rem)] py-[1.1rem] flex items-center justify-between gap-4">
         <button
+          type="button"
           onClick={() => handleNavClick("overview")}
-          className={`group flex items-center gap-2 font-nav text-xs tracking-[0.25em] font-light transition-colors cursor-pointer ${
-            theme === "dark" ? "text-neutral-300 hover:text-white" : "text-slate-600 hover:text-slate-900"
-          }`}
+          className="font-display font-extrabold text-[1.2rem] tracking-tight text-[var(--ink)] hover:text-[var(--pink)] transition-colors cursor-pointer"
         >
-          <span className={theme === "dark" ? "font-semibold text-white" : "font-bold text-slate-900"}>VINEET</span> KUSHWAHA
+          vineetnotfound
         </button>
 
-        {/* Minimalist Uppercase Section Links + Sleek Animated Sun/Moon Switcher */}
-        <nav className="flex items-center gap-5 sm:gap-8">
+        <nav aria-label="Main" className="flex items-center gap-4 sm:gap-7">
           {sections.map((sec) => {
             const isActive = activeTab === sec.id;
             return (
               <button
                 key={sec.id}
+                type="button"
                 onClick={() => handleNavClick(sec.id)}
-                className={`relative font-nav text-xs tracking-[0.2em] transition-all cursor-pointer py-1 ${
+                className={`relative font-body text-[11px] sm:text-xs tracking-[0.14em] transition-colors cursor-pointer py-1 ${
                   isActive
-                    ? theme === "dark" ? "text-white font-medium" : "text-slate-900 font-bold"
-                    : theme === "dark" ? "text-neutral-400 hover:text-rose-300 font-light" : "text-slate-600 hover:text-rose-600 font-medium"
+                    ? "text-[var(--ink)] font-bold"
+                    : "text-[var(--muted)] hover:text-[var(--pink)] font-semibold"
                 }`}
               >
                 {sec.label}
                 {isActive && (
                   <motion.div
                     layoutId="nav-underline"
-                    className="absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-gradient-to-r from-rose-500 to-amber-500"
+                    className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-[var(--pink)]"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
                   />
                 )}
@@ -74,12 +63,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             );
           })}
 
-          {/* ☀️/🌙 Sleek Animated Theme Switcher Button right after STACK */}
           <button
+            type="button"
             onClick={toggleTheme}
             aria-label="Toggle Light / Dark Mode"
             title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            className="p-1.5 text-neutral-400 hover:text-white transition-colors cursor-pointer focus:outline-none flex items-center justify-center ml-1 sm:ml-2"
+            className="p-1.5 text-[var(--muted)] hover:text-[var(--ink)] transition-colors cursor-pointer focus:outline-none flex items-center justify-center ml-0.5 sm:ml-1"
           >
             <AnimatePresence mode="wait" initial={false}>
               {theme === "dark" ? (
@@ -90,7 +79,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   exit={{ rotate: 90, scale: 0.6, opacity: 0 }}
                   transition={{ duration: 0.25, ease: "easeInOut" }}
                 >
-                  <Moon className="w-4 h-4 stroke-[1.5] text-neutral-300 hover:text-rose-300" />
+                  <Moon className="w-4 h-4 stroke-[1.75] text-[var(--ink)] hover:text-[var(--pink)]" />
                 </motion.div>
               ) : (
                 <motion.div
@@ -100,13 +89,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                   exit={{ rotate: 90, scale: 0.6, opacity: 0 }}
                   transition={{ duration: 0.25, ease: "easeInOut" }}
                 >
-                  <Sun className="w-4 h-4 stroke-[1.5] text-slate-800 hover:text-amber-600" />
+                  <Sun className="w-4 h-4 stroke-[1.75] text-[var(--ink)] hover:text-[var(--pink)]" />
                 </motion.div>
               )}
             </AnimatePresence>
           </button>
         </nav>
-
       </div>
     </header>
   );
