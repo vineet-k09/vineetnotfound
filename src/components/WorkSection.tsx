@@ -8,10 +8,16 @@ interface JobEntry {
 
 const WORK_HISTORY: JobEntry[] = [
   {
-    period: "Jan 2026 to now",
-    title: "Data Analyst, VOIS",
+    period: "Jul 2026 to now",
+    title: "Data Analyst and Reporting Specialist, VOIS",
     description:
-      "SQL dashboards and automated reporting pipelines for KPI analysis, with less manual prep and more reliable reports.",
+      "Full-time role running SQL dashboards and automated KPI reporting pipelines, cutting manual prep for more reliable reports.",
+  },
+  {
+    period: "Jan to Jul 2026",
+    title: "Data Analyst Intern, VOIS",
+    description:
+      "Automated ingestion for 400K+ monthly records (90% less manual work). Built a Cloud Run Node service with IAM and Vertex AI-to-BigQuery tracking.",
   },
   {
     period: "Oct to Dec 2025",
